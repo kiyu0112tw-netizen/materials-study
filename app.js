@@ -4,7 +4,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const demo=new URLSearchParams(location.search).get("demo")==="1";
 const key=demo?"materials-study-test-v1":"materials-study-v1";
 if(demo){document.querySelector(".eyebrow").textContent="測試模式 · 不影響正式學習紀錄"}
-let profile=null,state=LocalStudy.normalize({}),storageProblem="";
+let cloudProfile=null,cloudChange=null,cloudSyncStatus="",profile=null,state=LocalStudy.normalize({}),storageProblem="";
 let store;
 try{store=LocalStudy.makeStore(key,localStorage,sessionStorage);profile=store.active();state=store.load(profile?.id||null)}catch{storageProblem="無法讀取本機資料，請檢查瀏覽器儲存設定。";}
 let chapter=state.chapter||4,view="study",note="concept",filter="all",topic="all",current=null,showMastered=false,reviewContext=null,examChapter=0,finalChapter=0,finalNote="concept",finalShuffle=false;
@@ -12,9 +12,10 @@ const isWrongView=()=>view==="wrong"||view==="finalWrong";
 const isFinalView=()=>view==="final"||view==="finalWrong";
 const get=id=>bank.find(q=>q.id===id);
 function validate(data){return LocalStudy.normalize(data)}
-function save(){state.chapter=chapter;let ok=false;try{if(!store)throw Error();state=store.write(profile?.id||null,state);storageProblem="";ok=true}catch{storageProblem="自動儲存失敗，請立即匯出學習紀錄備份。"}stats();return ok}
+function activeOwner(){return cloudProfile?"cloud-"+cloudProfile.id:profile?.id||null}
+function save(notify=true){state.chapter=chapter;let ok=false;try{if(!store)throw Error();state=store.write(activeOwner(),state);storageProblem="";ok=true}catch{storageProblem="自動儲存失敗，請立即匯出學習紀錄備份。"}stats();if(notify&&cloudProfile&&cloudChange)cloudChange();return ok}
 function questionStatus(q){const status=LocalStudy.status(state,q.id);return status==="wrong"?"✗ 待複習":status==="correct"?"✓ 已答對":""}
-function stats(){$("#accountState").textContent=profile?"已登入本機帳號："+profile.name:"訪客模式 · 紀錄保存在此瀏覽器";$("#accountBtn").textContent=profile?"我的帳號":"登入／註冊";$("#saveStatus").textContent=storageProblem||"✓ 本機自動儲存";$("#saveStatus").classList.toggle("save-error",Boolean(storageProblem));$("#statBank").textContent=bank.length;$("#statCorrect").textContent=Object.keys(state.correct).length;const n=Object.values(state.wrong).filter(w=>!w.mastered).length;$("#statWrong").textContent=n;$("#navWrong").textContent=n;$$(".chapter").forEach(b=>{let ch=+b.dataset.chapter,list=bank.filter(q=>q.ch===ch);b.querySelector("small").textContent=list.filter(q=>state.correct[q.id]).length+" / "+list.length+" 已答對"})}
+function stats(){$("#accountState").textContent=cloudProfile?"已登入雲端："+cloudProfile.email:profile?"已登入本機帳號："+profile.name:"訪客模式 · 紀錄保存在此瀏覽器";$("#accountBtn").textContent=profile?"本機帳號":"本機登入";$("#accountBtn").hidden=Boolean(cloudProfile);$("#cloudBtn").textContent=cloudProfile?"雲端帳號":"雲端同步";$("#saveStatus").textContent=storageProblem||(cloudProfile?cloudSyncStatus||"雲端同步中…":"✓ 本機自動儲存");$("#saveStatus").classList.toggle("save-error",Boolean(storageProblem));$("#statBank").textContent=bank.length;$("#statCorrect").textContent=Object.keys(state.correct).length;const n=Object.values(state.wrong).filter(w=>!w.mastered).length;$("#statWrong").textContent=n;$("#navWrong").textContent=n;$$(".chapter").forEach(b=>{let ch=+b.dataset.chapter,list=bank.filter(q=>q.ch===ch);b.querySelector("small").textContent=list.filter(q=>state.correct[q.id]).length+" / "+list.length+" 已答對"})}
 function renderChapters(){$("#chapters").innerHTML=chapters.map(c=>`<button class="chapter ${c.n===chapter?"selected":""}" data-chapter="${c.n}" aria-pressed="${c.n===chapter}"><span>CH ${String(c.n).padStart(2,"0")}</span>${esc(c.title)}<small></small></button>`).join("");stats()}
 function renderNotes(){let c=chapters[chapter-1];$("#chapterPages").textContent="CH "+chapter+" · "+c.pages;$("#chapterTitle").innerHTML=esc(c.title)+"<span>"+esc(c.en)+"</span>";$("#chapterLead").textContent=c.lead;$("#focusTags").innerHTML=c.focus.map(x=>`<span class="tag">${esc(x)}</span>`).join("");$$("[data-note]").forEach(b=>b.classList.toggle("selected",b.dataset.note===note));$("#notes").innerHTML=note==="concept"?c.notes.map(([zh,en,details,english,ref],i)=>`<details class="note-card" ${i===0?"open":""}><summary>${esc(zh)}<small lang="en">${esc(en)}</small></summary><p>${esc(details)}</p><p class="english" lang="en">${esc(english)}</p><span class="ref">${esc(ref)}</span></details>`).join(""):c.formulas.map(([title,formula,vars,tip],i)=>`<details class="note-card" ${i===0?"open":""}><summary>${esc(title)}</summary><div class="formula">${esc(formula)}</div><p>${esc(vars)}</p><p class="warning">${esc(tip)}</p></details>`).join("")}
 function selectChapter(ch){chapter=ch;filter=topic="all";current=null;reviewContext=null;view="study";if(location.hash.startsWith("#final"))history.replaceState(null,"",location.pathname+location.search);render();save();configureSim()}
@@ -65,7 +66,7 @@ $("#logoutBtn").onclick=()=>{if(!save()){$("#accountMessage").textContent="請�
 $("#openMyRecords").onclick=()=>{$("#accountDialog").close();openRecords()};
 function renderRecords(){
  const total=LocalStudy.summary(state,bank),pct=(n,d)=>d?Math.round(n/d*100)+"%":"—";
- $("#recordsOwner").textContent=(profile?"本機帳號："+profile.name:"訪客紀錄")+"｜僅儲存在此瀏覽器";
+ $("#recordsOwner").textContent=cloudProfile?"雲端帳號："+cloudProfile.email+"｜跨裝置同步":(profile?"本機帳號："+profile.name:"訪客紀錄")+"｜僅儲存在此瀏覽器";
  $("#recordsSummary").innerHTML=`<div><b>${total.answered}/${total.total}</b><span>已作答題數</span></div><div><b>${total.correct}</b><span>曾答對</span></div><div><b>${total.pending}</b><span>待複習</span></div><div><b>${total.rate===null?"—":total.rate+"%"}</b><span>新版本作答正確率</span></div>`;
  $("#chapterRecords").innerHTML=[...chapters.map(c=>[c.title,bank.filter(q=>q.ch===c.n)]),["期末考 Ch4／5／6.1",bank.filter(inFinal)]].map(([name,qs])=>{const t=LocalStudy.summary(state,qs);return `<div class="record-chapter"><span>${esc(name)}</span><progress max="${t.total}" value="${t.answered}"></progress><small>已作答 ${t.answered}/${t.total} · 曾答對 ${t.correct} · 待複習 ${t.pending}</small></div>`}).join("");
  renderHistory()
@@ -79,7 +80,7 @@ $("#backupBtn").onclick=openRecords;$("#closeBackup").onclick=()=>$("#backup").c
 $("#historyChapter").onchange=renderHistory;$("#historyFilter").onchange=renderHistory;
 $("#historyList").onclick=e=>{const b=e.target.closest("[data-record-id]");if(!b)return;const q=get(b.dataset.recordId);if(!q)return;$("#backup").close();selectChapter(q.ch);current=q;renderPractice();$("#practice").scrollIntoView({behavior:"smooth"})};
 $("#export").onclick=()=>{let a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.href=url;a.download="materials-study-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("#backupMsg").textContent="已匯出學習紀錄（不含帳號、密碼）。"};
-$("#import").onclick=()=>$("#backupFile").click();$("#backupFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;const owner=profile?.id||null;try{if(file.size>10e6)throw Error("檔案過大");let incoming=validate(JSON.parse(await file.text()));if(owner!==(profile?.id||null))throw Error("帳號已切換，請重新匯入。");if(!confirm("匯入將合併至目前帳號或訪客紀錄，不會刪除現有作答。確定？"))return;state=LocalStudy.merge(state,incoming);const ok=save();render();renderRecords();$("#backupMsg").textContent=ok?"匯入成功。":"匯入到暫存資料，尚未成功儲存，請匯出備份。"}catch(err){$("#backupMsg").textContent="匯入失敗："+(err.message||"請使用正確的 JSON 紀錄。")}finally{e.target.value=""}};
+$("#import").onclick=()=>$("#backupFile").click();$("#backupFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;const owner=activeOwner();try{if(file.size>10e6)throw Error("檔案過大");let incoming=validate(JSON.parse(await file.text()));if(owner!==activeOwner())throw Error("帳號已切換，請重新匯入。");if(!confirm("匯入將合併至目前帳號或訪客紀錄，不會刪除現有作答。確定？"))return;state=LocalStudy.merge(state,incoming);const ok=save();render();renderRecords();$("#backupMsg").textContent=ok?"匯入成功。":"匯入到暫存資料，尚未成功儲存，請匯出備份。"}catch(err){$("#backupMsg").textContent="匯入失敗："+(err.message||"請使用正確的 JSON 紀錄。")}finally{e.target.value=""}};
 // Educational diagrams use models, not measured data.
 const canvas=$("#simCanvas"),ctx=canvas.getContext("2d"),slider=$("#simRange");
 const simulation=[
@@ -103,3 +104,15 @@ for(let i=0;i<350;i++){let x=maxX*i/350,n=maxX*(i+1)/350;line(X(x),Y(curve(x)),X
 if(chapter===5){txt("深度 mm",w-65,h-4);output.textContent=v+" °C · D "+D.toExponential(2)}else{circle(X(v),Y(stress(v)),5,orange);txt("應變 %",w-60,h-4);output.textContent=v.toFixed(1)+"% · "+stress(v).toFixed(0)+" MPa"}}
 slider.oninput=drawSim;window.addEventListener("resize",drawSim);
 if(location.hash==="#final")view="final";else if(location.hash==="#final-wrong")view="finalWrong";render();configureSim();save();if(isFinalView())requestAnimationFrame(()=>$("#learning").scrollIntoView());
+
+window.MaterialsCloudBridge={
+  demo,
+  setStatus(message){cloudSyncStatus=message;stats()},
+  enter(user){if(!user?.id||!store)throw Error("本機儲存不可用");if(cloudProfile?.id===user.id)return;save(false);const next=store.load("cloud-"+user.id);cloudProfile={id:user.id,email:user.email||"雲端使用者"};state=next;chapter=state.chapter;current=null;filter=topic="all";reviewContext=null;render();configureSim();save(false)},
+  leave(){if(!cloudProfile)return;save(false);cloudProfile=null;cloudSyncStatus="";switchProfile(store.active())},
+  get(){if(!cloudProfile)throw Error("未登入");return LocalStudy.merge(state,store.load(activeOwner()))},
+  merge(snapshot){if(!cloudProfile)return false;const before=JSON.stringify(state);state=LocalStudy.merge(state,snapshot);save(false);if(before!==JSON.stringify(state)){if(view==="final")finalCounts();if(view==="exam")renderExam();if(isWrongView())renderWrong();else {const host=practicePanel(),base=baseQuestions(),n=base.filter(q=>state.correct[q.id]).length;const p=host.querySelector("progress"),pr=host.querySelector(".progress-row");if(p&&pr){p.value=n;pr.innerHTML=`<span>已答對 ${n} / ${base.length}</span><span>${Math.round(n/Math.max(base.length,1)*100)}%</span>`}for(const opt of host.querySelectorAll("#questionSelect option")){const q=get(opt.value);if(q){const st=questionStatus(q);opt.textContent=opt.textContent.replace(/ · (?:✓ 已答對|✗ 待複習)$/,"")+(st?" · "+st:"")}}const badge=host.querySelector(".question-status");if(badge&&current){badge.textContent=questionStatus(current);badge.hidden=!LocalStudy.attempted(state,current.id)}}if($("#backup").open)renderRecords()}return !storageProblem},
+  source(){const p=store.active();const data=store.load(p?.id||null);return {data,name:p?p.name:"訪客",count:LocalStudy.summary(data,bank).answered}},
+  onChange(fn){cloudChange=fn},
+  normalize:LocalStudy.normalize
+};

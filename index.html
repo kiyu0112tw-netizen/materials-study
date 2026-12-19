@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b3f"><title>晶格研究室｜材料科學導論</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="#home"><span class="mark">◆</span><span>晶格研究室<small>Materials Science</small></span></a><nav aria-label="主選單"><button data-view="study" class="navbtn active">章節學習</button><button data-view="final" class="navbtn final-nav">期末總複習</button><button data-view="exam" class="navbtn">考古題</button><button data-view="wrong" class="navbtn">錯題本 <span id="navWrong">0</span></button></nav><button class="outline" id="backupBtn" title="匯出／匯入進度">學習紀錄</button></div></header>
-<main id="home" class="wrap">
+<header><div class="wrap top"><a class="brand" href="#home"><span class="mark">◆</span><span>晶格研究室<small>Materials Science</small></span></a><nav aria-label="主選單"><button data-view="study" class="navbtn active">章節學習</button><button data-view="final" class="navbtn final-nav">期末總複習</button><button data-view="exam" class="navbtn">考古題</button><button data-view="wrong" class="navbtn">錯題本 <span id="navWrong">0</span></button></nav><div class="account-actions"><button class="outline" id="backupBtn" title="查看、匯出或匯入學習紀錄">學習紀錄</button><button class="account-btn" id="accountBtn">登入／註冊</button></div></div></header>
+<main id="home" class="wrap"><div class="account-strip"><span id="accountState">訪客模式 · 紀錄保存在此瀏覽器</span><span id="saveStatus" role="status">自動儲存</span></div>
 <section class="hero"><div class="hero-copy"><div class="eyebrow">材料科學導論 · CH 1–6</div><h1>看懂材料，<br>練到會算。</h1><p>中英對照觀念、講義例題、考古題與同觀念變化題。每一道錯題都值得再練一次。</p><div class="hero-actions"><button class="primary" id="start">開始練習 ↓</button><button class="ghost" data-view="final">期末考總複習 ↓</button></div><div class="hero-stats"><div><b id="statBank">—</b><span>練習題</span></div><div><b id="statCorrect">0</b><span>已答對</span></div><div><b id="statWrong">0</b><span>待複習</span></div></div></div><div class="sim"><div class="sim-head"><span id="simTitle">晶體凝固</span><span>互動示意</span></div><canvas id="simCanvas" role="img" aria-label="交互式材料科學概念圖"></canvas><label for="simRange"><span id="simLabel"></span><output id="simValue"></output></label><input type="range" id="simRange" min="0" max="100" value="50"><p id="simDesc"></p></div></section>
 <section id="learning"><div class="section-title" id="chapterChooser"><h2>選擇章節 <span>Chapters</span></h2><span class="subtle">講義 A：Ch1–3　・　講義 B：Ch4–6</span></div><div class="chapters" id="chapters"></div>
 <div id="studyPane"><div class="chapter-heading"><div><span class="kicker" id="chapterPages"></span><h2 id="chapterTitle"></h2><p id="chapterLead"></p></div><div id="focusTags" class="tags"></div></div><div class="study-grid"><section class="panel" aria-label="章節筆記"><div class="panel-header"><h2>觀念與公式</h2><span class="muted">Reference</span></div><div class="tabs" id="noteTabs"><button data-note="concept" class="selected">中英觀念</button><button data-note="formula">公式＆符號</button></div><div id="notes"></div></section><section class="panel practice" id="practice" aria-label="互動練習"></section></div></div>
@@ -19,9 +19,30 @@
 <div class="study-grid"><section class="panel" aria-label="期末重點"><div class="panel-header"><h2>考前重點與公式</h2></div><div class="tabs"><button data-final-note="concept">中英觀念</button><button data-final-note="formula">公式＆符號</button></div><div id="finalNotes"></div></section><section class="panel practice" id="finalPractice" aria-label="期末互動練習"></section></div>
 </div>
 <div id="wrongPane" hidden><div class="section-title exam-title"><h2 id="wrongTitle">我的錯題本 <span>Mistake notebook</span></h2><div class="actions"><button id="finalBack" class="outline" data-view="final" hidden>回期末總複習</button><button class="outline" id="wrongToggle">顯示已複習</button></div></div><p class="muted">答錯自動加入。重做同一題或練習同觀念的變化題；重做答對才標示已複習。</p><div class="wrong-grid" id="wrongList"></div><section class="panel practice" id="wrongPractice" hidden></section></div></section>
-<section class="source"><h2>教材與使用方式</h2><p><strong>A</strong> = Materials Science Chapter 1-3.pdf（PDF 頁碼 1–159）；<strong>B</strong> = Materials Science Chapter 4-6.pdf（PDF 頁碼 1–158）。標示「講義例題・改寫」保留數據或考法，重新撰寫題幹；「考古題・改寫」依照片考法；其餘為自編題。筆記與公式為自行整理，並非逐頁照錄。計算題答案以指定單位輸入，科學記號可用 1.23e-4。</p><p>先前小考範圍為 Ch3–5、B 至 p.71；全章題庫仍保留 Ch1–6；期末總複習限 Ch4、Ch5、Ch6.1（B p.100–112），不含 Ch6.2 起的應力應變等內容。考古題僅供考法參考。進度存在目前瀏覽器，不會自動跨裝置同步；可手動匯出／匯入。</p></section>
+<section class="source"><h2>教材與使用方式</h2><p><strong>A</strong> = Materials Science Chapter 1-3.pdf（PDF 頁碼 1–159）；<strong>B</strong> = Materials Science Chapter 4-6.pdf（PDF 頁碼 1–158）。標示「講義例題・改寫」保留數據或考法，重新撰寫題幹；「考古題・改寫」依照片考法；其餘為自編題。筆記與公式為自行整理，並非逐頁照錄。計算題答案以指定單位輸入，科學記號可用 1.23e-4。</p><p>先前小考範圍為 Ch3–5、B 至 p.71；全章題庫仍保留 Ch1–6；期末總複習限 Ch4、Ch5、Ch6.1（B p.100–112），不含 Ch6.2 起的應力應變等內容。考古題僅供考法參考。帳號及進度僅存在目前裝置和瀏覽器，不會自動跨裝置同步；請定期匯出備份。</p></section>
 </main>
 <footer><div class="wrap">晶格研究室 · 材料科學導論 <span>依講義重新整理 · 非官方課程網站</span></div></footer>
-<dialog id="backup"><h2>學習紀錄</h2><p>目前僅儲存在此瀏覽器。匯出 JSON 後，可在其他裝置匯入。</p><div class="actions"><button class="primary" id="export">匯出紀錄</button><button class="outline" id="import">匯入紀錄</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button class="outline" id="closeBackup">關閉</button></div><p id="backupMsg" role="status"></p></dialog>
-<script src="content.js?v=3"></script><script src="final-content.js?v=3"></script><script src="app.js?v=3"></script>
+<dialog id="accountDialog" aria-labelledby="accountHeading">
+<div class="dialog-head"><h2 id="accountHeading">本機帳號</h2><button class="outline" id="closeAccount" type="button">關閉</button></div>
+<div class="device-notice"><strong>請使用平常學習的裝置與瀏覽器登入</strong><p>帳號和紀錄只存放在此裝置的瀏覽器內，不是雲端帳號。更換裝置、瀏覽器、無痕模式或清除網站資料，可能無法登入或失去紀錄。建議定期匯出備份。</p></div>
+<div id="accountSignedIn" hidden><p id="accountName"></p><p class="muted">各帳號的紀錄分開儲存。這是本機學習分組功能，不是安全的線上身分驗證；同裝置有權限的人仍可能讀取本機資料。</p><div class="actions"><button class="primary" id="openMyRecords">查看學習紀錄</button><button class="outline" id="logoutBtn">登出</button></div></div>
+<div id="accountSignedOut"><div class="tabs" id="accountTabs"><button type="button" data-auth-mode="login" class="selected">登入</button><button type="button" data-auth-mode="register">註冊新帳號</button></div>
+<form id="accountForm" class="account-form">
+<label for="accountUser">帳號（不需要電子郵件）</label><input id="accountUser" autocomplete="username" required maxlength="32" placeholder="例如 study01">
+<label for="accountPassword">網站專用密碼</label><input id="accountPassword" type="password" autocomplete="current-password" required maxlength="128" placeholder="請勿使用其他網站的密碼">
+<div id="confirmPasswordRow" hidden><label for="confirmPassword">再次輸入密碼</label><input id="confirmPassword" type="password" autocomplete="new-password" maxlength="128"></div>
+<label class="checkline"><input type="checkbox" id="rememberDevice" checked>記住此瀏覽器的登入狀態</label>
+<label class="checkline"><input type="checkbox" id="copyGuest">將目前訪客紀錄合併至此帳號（原訪客紀錄保留）</label>
+<button class="primary" type="submit" id="authSubmit">登入</button>
+<p class="muted">可不登入直接練習。請設定此網站專用密碼，不要使用學校或其他服務密碼。本機帳號無法找回密碼。</p></form></div>
+<p id="accountMessage" role="status"></p></dialog>
+<dialog id="backup" class="records-dialog" aria-labelledby="recordsHeading">
+<div class="dialog-head"><h2 id="recordsHeading">學習紀錄</h2><button class="outline" id="closeBackup">關閉</button></div>
+<p id="recordsOwner"></p><div class="records-summary" id="recordsSummary"></div>
+<h3>各章學習進度</h3><div id="chapterRecords"></div>
+<h3>作答紀錄</h3><div class="filters"><label class="filter-label">章節<select id="historyChapter"><option value="0">全章節</option><option value="4-6">期末範圍</option><option value="1">Ch1</option><option value="2">Ch2</option><option value="3">Ch3</option><option value="4">Ch4</option><option value="5">Ch5</option><option value="6">Ch6</option></select></label><label class="filter-label">最新作答狀態<select id="historyFilter"><option value="all">全部已作答</option><option value="wrong">待複習錯題</option><option value="correct">最新答對</option></select></label></div>
+<div id="historyList"></div><details id="recentDetails"><summary>最近作答明細（最多顯示 100 筆）</summary><div id="recentList"></div></details>
+<h3>備份與移轉</h3><p class="muted">備份只含學習紀錄，不包含帳號或密碼。換裝置請先註冊本機帳號，再匯入備份。</p>
+<div class="actions"><button class="primary" id="export">匯出紀錄</button><button class="outline" id="import">匯入紀錄</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p id="backupMsg" role="status"></p></dialog>
+<script src="content.js?v=3"></script><script src="final-content.js?v=3"></script><script src="progress.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>
